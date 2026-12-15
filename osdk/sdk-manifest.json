@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ake-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAke",
+  "ontologySha256": "7f4d934bac1a8a741dedde387356b6067f3149bd4474bd4cc8e15970ffb86589",
+  "ontologyMetadataSha256": "e2443df3138c8000d9be2523840b498bb696b764bb027e99919aa7a9b99fe6d3",
+  "sdkTreeSha256": "ab4e5b80dd2d8ed2ecfd0490ffed683f63d16e2357e705cf286af74bea9fbb26",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "885b1cb5259748b658392f780bcae64d5560707736a39095965512281b014cd1"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "0dab23c4d46d7db4dd34488ae969d4d137fda96f52232097291f20752a87faa3"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "45c3c9227583e3d0f2954990adf087fc2ffb83bef198b005ab643d621e378ed2"
+    },
+    {
+      "path": "sdk/ontology/actions/castReviewVote.ts",
+      "sha256": "b01ce52fa90faafd572e376353cf1df93336c1750a6ad9dea578d7810110edf8"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteApprovedRevision.ts",
+      "sha256": "45ef942e110661746d57d16a611bd8b1f097113165bbf2db63a5dee0caf5959d"
+    },
+    {
+      "path": "sdk/ontology/actions/registerContributorProfile.ts",
+      "sha256": "ee0a76c73b14b707e613556128da9a3900a076bb7f5073f6f3f029de66ff767e"
+    },
+    {
+      "path": "sdk/ontology/actions/submitSignedCorrection.ts",
+      "sha256": "97b7f10b3e3a2facc849128edfbcb58fcc6a8a9a1a687a5d0a2911d3f3fd3e6b"
+    },
+    {
+      "path": "sdk/ontology/actions/triageIncomingProposal.ts",
+      "sha256": "e4a012b9cd6d240de8f29d0be502d350f3e9371d2fed0b4442841d8d944025d4"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "74230d42f69cc18c65e9a931f81fdf3aeaeac305664c911d4a07eafecc3b66d3"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9fc0a9a388735132df884bf39cd74f92be4bc1b6f343bf626889a74c09beccfc"
+    },
+    {
+      "path": "sdk/ontology/objects/ContributorProfile.ts",
+      "sha256": "0100dca90d712ccff84d5750f9ee7a8b0e4511302b189e71fcc8e17b6989883b"
+    },
+    {
+      "path": "sdk/ontology/objects/EditPromotion.ts",
+      "sha256": "a2a4b29b6eef4f25057c199092313f72dfc30b71231c97fffcafb88c9a15f260"
+    },
+    {
+      "path": "sdk/ontology/objects/EditProposal.ts",
+      "sha256": "293cf941eb3a1ec3b66dd203a0a8e641e534da0b2ab7977c8ab41c5045e8669e"
+    },
+    {
+      "path": "sdk/ontology/objects/EditReviewVote.ts",
+      "sha256": "d39e09cef589e373c218b44ecaa61022cab937df54658d4679d669b6195a2d90"
+    },
+    {
+      "path": "sdk/ontology/objects/EditTriageRecord.ts",
+      "sha256": "e6784b2e9a0d6d0451087d52a33148429bf147b757748daedcc3064c960345f9"
+    },
+    {
+      "path": "sdk/ontology/objects/RevisionEntry.ts",
+      "sha256": "4b6333a5f1109d84dccd0ce6003811bc4f314650b3cf3debcc13fc3e24c965f4"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
