@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EditProposal } from './EditProposal.js';
+import type { EditReviewVote } from './EditReviewVote.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +20,36 @@ import type {
 
 export namespace ContributorProfile {
   export type PropertyKeys =
-    | 'contributorId'
-    | 'conversionGated'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'didIdentifier'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'memberDid'
-    | 'registeredAt'
-    | 'sbtLevel'
-    | 'totalProposals'
-    | 'totalRevisions'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'sbtTier'
+    | 'trustScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly submittedProposals: EditProposal.ObjectSet;
+    readonly votingContributor: $SingleLinkAccessor<EditReviewVote>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContributorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contributorId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConversionGated'
-     */
-    readonly conversionGated: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,9 +59,21 @@ export namespace ContributorProfile {
     /**
      *   property status: active
      *
+     *   display name: 'DidIdentifier'
+     */
+    readonly didIdentifier: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -75,33 +89,39 @@ export namespace ContributorProfile {
     /**
      *   property status: active
      *
-     *   display name: 'MemberDid'
+     *   display name: 'IsActive'
      */
-    readonly memberDid: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SbtLevel'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly sbtLevel: $PropType['integer'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalProposals'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalProposals: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalRevisions'
+     *   display name: 'SbtTier'
      */
-    readonly totalRevisions: $PropType['integer'] | undefined;
+    readonly sbtTier: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrustScore'
+     */
+    readonly trustScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +155,16 @@ export interface ContributorProfile extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ContributorProfile';
-  primaryKeyApiName: 'contributorId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ContributorProfile.ObjectSet;
     props: ContributorProfile.Props;
     linksType: ContributorProfile.Links;
     strictProps: ContributorProfile.StrictProps;
-    requiredProps: 'contributorId';
+    requiredProps: 'entityId';
     apiName: 'ContributorProfile';
-    description: 'A member profile for a 信者 (SBT holder) who participates in the community-edit membrane.';
+    description: 'A registered SBT-holding member identity authorized to submit signed corrections to the knowledge graph.';
     displayName: 'Contributor Profile';
     icon: {
       type: 'blueprint';
@@ -153,30 +173,27 @@ export interface ContributorProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       submittedProposals: $ObjectMetadata.Link<EditProposal, true>;
+      votingContributor: $ObjectMetadata.Link<EditReviewVote, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'contributorId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContributorId'
+       *   display name: 'CanonicalTargetId'
        */
-      contributorId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConversionGated'
-       */
-      conversionGated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +203,21 @@ export interface ContributorProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DidIdentifier'
+       */
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +233,39 @@ export interface ContributorProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MemberDid'
+       *   display name: 'IsActive'
        */
-      memberDid: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SbtLevel'
+       *   display name: 'RegistrationTimestamp'
        */
-      sbtLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalProposals'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalProposals: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalRevisions'
+       *   display name: 'SbtTier'
        */
-      totalRevisions: $PropertyDef<'integer', 'nullable', 'single'>;
+      sbtTier: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrustScore'
+       */
+      trustScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +281,7 @@ export interface ContributorProfile extends $ObjectTypeDefinition {
     };
     rid: 'ri.ContributorProfile';
     status: 'ACTIVE';
-    titleProperty: 'contributorId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +291,7 @@ export const ContributorProfile = {
   type: 'object',
   apiName: 'ContributorProfile',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'contributorId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ContributorProfile',

@@ -17,32 +17,32 @@ import type {
 
 export namespace RevisionEntry {
   export type PropertyKeys =
-    | 'appendedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'newContentHash'
-    | 'previousContentHash'
-    | 'promotionId'
-    | 'proposalId'
-    | 'replayable'
-    | 'revisionId'
-    | 'targetEntityId'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'parentRevisionId'
+    | 'repositoryAnchorId'
+    | 'revisionContent'
+    | 'revisionTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourcePromotion: $SingleLinkAccessor<EditPromotion>;
+    readonly promotionRecords: EditPromotion.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppendedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appendedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +58,12 @@ export namespace RevisionEntry {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,45 +76,39 @@ export namespace RevisionEntry {
     /**
      *   property status: active
      *
-     *   display name: 'NewContentHash'
+     *   display name: 'IsPromoted'
      */
-    readonly newContentHash: $PropType['string'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PreviousContentHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly previousContentHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PromotionId'
+     *   display name: 'ParentRevisionId'
      */
-    readonly promotionId: $PropType['string'] | undefined;
+    readonly parentRevisionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly proposalId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Replayable'
+     *   display name: 'RevisionContent'
      */
-    readonly replayable: $PropType['boolean'] | undefined;
+    readonly revisionContent: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionId'
+     *   display name: 'RevisionTimestamp'
      */
-    readonly revisionId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetEntityId'
-     */
-    readonly targetEntityId: $PropType['string'] | undefined;
+    readonly revisionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -142,16 +142,16 @@ export interface RevisionEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RevisionEntry';
-  primaryKeyApiName: 'revisionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RevisionEntry.ObjectSet;
     props: RevisionEntry.Props;
     linksType: RevisionEntry.Links;
     strictProps: RevisionEntry.StrictProps;
-    requiredProps: 'revisionId';
+    requiredProps: 'entityId';
     apiName: 'RevisionEntry';
-    description: 'An immutable, replayable revision appended to the kotoba Datom log, preserving the full edit history.';
+    description: 'An immutable entry in the kotoba Datom log recording a single revision to a knowledge-graph fact.';
     displayName: 'Revision Entry';
     icon: {
       type: 'blueprint';
@@ -160,24 +160,24 @@ export interface RevisionEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourcePromotion: $ObjectMetadata.Link<EditPromotion, false>;
+      promotionRecords: $ObjectMetadata.Link<EditPromotion, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'revisionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AppendedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      appendedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,6 +193,12 @@ export interface RevisionEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -205,45 +211,39 @@ export interface RevisionEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NewContentHash'
+       *   display name: 'IsPromoted'
        */
-      newContentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PreviousContentHash'
+       *   display name: 'OntologyVerificationState'
        */
-      previousContentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PromotionId'
+       *   display name: 'ParentRevisionId'
        */
-      promotionId: $PropertyDef<'string', 'nullable', 'single'>;
+      parentRevisionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'RepositoryAnchorId'
        */
-      proposalId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Replayable'
+       *   display name: 'RevisionContent'
        */
-      replayable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      revisionContent: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionId'
+       *   display name: 'RevisionTimestamp'
        */
-      revisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetEntityId'
-       */
-      targetEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      revisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,7 +259,7 @@ export interface RevisionEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.RevisionEntry';
     status: 'ACTIVE';
-    titleProperty: 'revisionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +269,7 @@ export const RevisionEntry = {
   type: 'object',
   apiName: 'RevisionEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'revisionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RevisionEntry',

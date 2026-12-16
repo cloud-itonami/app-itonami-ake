@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerContributorProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contributorId: {
-      displayName: 'ContributorId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    conversionGated: {
-      displayName: 'ConversionGated';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,11 +23,23 @@ export namespace registerContributorProfile {
       nullable: false;
       type: 'timestamp';
     };
+    didIdentifier: {
+      displayName: 'DidIdentifier';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,35 +53,41 @@ export namespace registerContributorProfile {
       nullable: false;
       type: 'string';
     };
-    memberDid: {
-      displayName: 'MemberDid';
+    isActive: {
+      displayName: 'IsActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sbtTier: {
+      displayName: 'SbtTier';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    trustScore: {
+      displayName: 'TrustScore';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    sbtLevel: {
-      displayName: 'SbtLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    totalProposals: {
-      displayName: 'TotalProposals';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    totalRevisions: {
-      displayName: 'TotalRevisions';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace registerContributorProfile {
   };
 
   /**
-   * Creates or updates a contributor profile for a 信者 (SBT holder), recording conversion-gate status and SBT level.
+   * Registers a new SBT-holding member as a contributor profile with DID binding and trust initialization.
    */
   export interface Params {
-    readonly contributorId: ActionParam.PrimitiveType<'string'>;
-
-    readonly conversionGated: ActionParam.PrimitiveType<'boolean'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly memberDid: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sbtLevel: ActionParam.PrimitiveType<'integer'>;
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly totalProposals?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalRevisions?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly sbtTier: ActionParam.PrimitiveType<'string'>;
+
+    readonly trustScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace registerContributorProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates or updates a contributor profile for a 信者 (SBT holder), recording conversion-gate status and SBT level.
+     * Registers a new SBT-holding member as a contributor profile with DID binding and trust initialization.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerContributorProfile.Params,
@@ -140,30 +156,32 @@ export namespace registerContributorProfile {
 }
 
 /**
- * Creates or updates a contributor profile for a 信者 (SBT holder), recording conversion-gate status and SBT level.
+ * Registers a new SBT-holding member as a contributor profile with DID binding and trust initialization.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contributorId
- * @param {ActionParam.PrimitiveType<"boolean">} conversionGated
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} memberDid
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"integer">} sbtLevel
- * @param {ActionParam.PrimitiveType<"integer">} [totalProposals]
- * @param {ActionParam.PrimitiveType<"integer">} [totalRevisions]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sbtTier
+ * @param {ActionParam.PrimitiveType<"double">} [trustScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerContributorProfile extends ActionDefinition<registerContributorProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerContributorProfile';
-    description: 'Creates or updates a contributor profile for a 信者 (SBT holder), recording conversion-gate status and SBT level.';
+    description: 'Registers a new SBT-holding member as a contributor profile with DID binding and trust initialization.';
     displayName: 'Register Contributor Profile';
     modifiedEntities: {
       ContributorProfile: {

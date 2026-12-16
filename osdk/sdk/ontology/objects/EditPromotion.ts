@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EditReviewVote } from './EditReviewVote.js';
 import type { RevisionEntry } from './RevisionEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,32 +17,32 @@ import type {
 
 export namespace EditPromotion {
   export type PropertyKeys =
-    | 'approvalThresholdMet'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'promotedAt'
-    | 'promotedByDid'
-    | 'promotionId'
-    | 'proposalId'
-    | 'reviewVoteId'
-    | 'revisionEntryId'
+    | 'isFinalized'
+    | 'ontologyVerificationState'
+    | 'promotionAuthority'
+    | 'promotionDigest'
+    | 'promotionTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly revisionEntries: RevisionEntry.ObjectSet;
-    readonly sourceReviewVote: $SingleLinkAccessor<EditReviewVote>;
+    readonly promotedRevision: $SingleLinkAccessor<RevisionEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalThresholdMet'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvalThresholdMet: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,6 +58,12 @@ export namespace EditPromotion {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -71,39 +76,39 @@ export namespace EditPromotion {
     /**
      *   property status: active
      *
-     *   display name: 'PromotedAt'
+     *   display name: 'IsFinalized'
      */
-    readonly promotedAt: $PropType['timestamp'] | undefined;
+    readonly isFinalized: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PromotedByDid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly promotedByDid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PromotionId'
+     *   display name: 'PromotionAuthority'
      */
-    readonly promotionId: $PropType['string'];
+    readonly promotionAuthority: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'PromotionDigest'
      */
-    readonly proposalId: $PropType['string'] | undefined;
+    readonly promotionDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewVoteId'
+     *   display name: 'PromotionTimestamp'
      */
-    readonly reviewVoteId: $PropType['string'] | undefined;
+    readonly promotionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionEntryId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly revisionEntryId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +142,16 @@ export interface EditPromotion extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EditPromotion';
-  primaryKeyApiName: 'promotionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EditPromotion.ObjectSet;
     props: EditPromotion.Props;
     linksType: EditPromotion.Links;
     strictProps: EditPromotion.StrictProps;
-    requiredProps: 'promotionId';
+    requiredProps: 'entityId';
     apiName: 'EditPromotion';
-    description: 'A promotion event that applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision.';
+    description: 'A governance action record that promotes an approved revision to canonical status in the knowledge graph.';
     displayName: 'Edit Promotion';
     icon: {
       type: 'blueprint';
@@ -155,25 +160,24 @@ export interface EditPromotion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      revisionEntries: $ObjectMetadata.Link<RevisionEntry, true>;
-      sourceReviewVote: $ObjectMetadata.Link<EditReviewVote, false>;
+      promotedRevision: $ObjectMetadata.Link<RevisionEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'promotionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalThresholdMet'
+       *   display name: 'CanonicalTargetId'
        */
-      approvalThresholdMet: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +193,12 @@ export interface EditPromotion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -201,39 +211,39 @@ export interface EditPromotion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PromotedAt'
+       *   display name: 'IsFinalized'
        */
-      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PromotedByDid'
+       *   display name: 'OntologyVerificationState'
        */
-      promotedByDid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PromotionId'
+       *   display name: 'PromotionAuthority'
        */
-      promotionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      promotionAuthority: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'PromotionDigest'
        */
-      proposalId: $PropertyDef<'string', 'nullable', 'single'>;
+      promotionDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewVoteId'
+       *   display name: 'PromotionTimestamp'
        */
-      reviewVoteId: $PropertyDef<'string', 'nullable', 'single'>;
+      promotionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionEntryId'
+       *   display name: 'RepositoryAnchorId'
        */
-      revisionEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +259,7 @@ export interface EditPromotion extends $ObjectTypeDefinition {
     };
     rid: 'ri.EditPromotion';
     status: 'ACTIVE';
-    titleProperty: 'promotionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +269,7 @@ export const EditPromotion = {
   type: 'object',
   apiName: 'EditPromotion',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'promotionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EditPromotion',

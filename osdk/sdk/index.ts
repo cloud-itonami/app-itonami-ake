@@ -16,6 +16,8 @@ export {
   EditProposal,
   EditReviewVote,
   EditTriageRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   RevisionEntry,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

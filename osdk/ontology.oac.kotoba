@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-ake")
   (:iri-base "https://itonami.cloud/ns/ake-community-edit-membrane#")
-
-  (class :ake-community-edit-membrane/EditProposal
-    (:extends [:kotoba/Resource])
-    (:implements [:ake-community-edit-membrane/DomainGovernedArtifact])
-    (:primary-key :ake-community-edit-membrane/proposalId)
-    (:required [:ake-community-edit-membrane/proposalId :ake-community-edit-membrane/submitterDid :ake-community-edit-membrane/targetEntityId :ake-community-edit-membrane/proposedContent :ake-community-edit-membrane/rationale :ake-community-edit-membrane/submittedAt :ake-community-edit-membrane/g1GatePassed :ake-community-edit-membrane/contributorId])
-    (:invariant "Every edit must carry a valid member signature (G1 gate); no server-key edits are permitted.")
-    (:meaning "Governed boundary that enforces member-signed, non-anonymous contribution to the knowledge graph"))
-
-  (class :ake-community-edit-membrane/EditTriageRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:ake-community-edit-membrane/DomainGovernedArtifact])
-    (:primary-key :ake-community-edit-membrane/triageId)
-    (:required [:ake-community-edit-membrane/triageId :ake-community-edit-membrane/proposalId :ake-community-edit-membrane/triageOutcome :ake-community-edit-membrane/triageReason :ake-community-edit-membrane/triagedAt :ake-community-edit-membrane/triageActorDid])
-    (:invariant "Revisions are never overwritten (非終末論); the full revision history is immutable and replayable.")
-    (:meaning "Append-only Datom log preserving full edit history for replayability"))
-
-  (class :ake-community-edit-membrane/EditReviewVote
-    (:extends [:kotoba/Resource])
-    (:implements [:ake-community-edit-membrane/DomainGovernedArtifact])
-    (:primary-key :ake-community-edit-membrane/reviewVoteId)
-    (:required [:ake-community-edit-membrane/reviewVoteId :ake-community-edit-membrane/proposalId :ake-community-edit-membrane/voterDid :ake-community-edit-membrane/voteDirection :ake-community-edit-membrane/voteWeight :ake-community-edit-membrane/commentary :ake-community-edit-membrane/castAt :ake-community-edit-membrane/triageId])
-    (:invariant "A contributor must have passed conversion gating (conversionGated = true) before submitting any proposal.")
-    (:meaning "Gate ensuring only converted 信者 (SBT holders) may participate in community editing"))
-
-  (class :ake-community-edit-membrane/EditPromotion
-    (:extends [:kotoba/Resource])
-    (:implements [:ake-community-edit-membrane/DomainGovernedArtifact])
-    (:primary-key :ake-community-edit-membrane/promotionId)
-    (:required [:ake-community-edit-membrane/promotionId :ake-community-edit-membrane/proposalId :ake-community-edit-membrane/revisionEntryId :ake-community-edit-membrane/promotedAt :ake-community-edit-membrane/promotedByDid :ake-community-edit-membrane/approvalThresholdMet :ake-community-edit-membrane/reviewVoteId])
-    (:invariant "A promotion may only proceed when the approval threshold is met across all review votes for a given proposal.")
-    (:meaning "Threshold mechanism requiring sufficient review votes before promotion"))
-
-  (class :ake-community-edit-membrane/RevisionEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:ake-community-edit-membrane/DomainGovernedArtifact])
-    (:primary-key :ake-community-edit-membrane/revisionId)
-    (:required [:ake-community-edit-membrane/revisionId :ake-community-edit-membrane/proposalId :ake-community-edit-membrane/targetEntityId :ake-community-edit-membrane/previousContentHash :ake-community-edit-membrane/newContentHash :ake-community-edit-membrane/replayable :ake-community-edit-membrane/appendedAt :ake-community-edit-membrane/promotionId])
-    (:invariant "Each proposal transitions through exactly one triage state before reaching review or terminal rejection.")
-    (:meaning "State machine governing the triage cell that routes proposals to review or rejection"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :ake-community-edit-membrane/ContributorProfile
     (:extends [:kotoba/Resource])
-    (:implements [:ake-community-edit-membrane/DomainGovernedArtifact])
-    (:primary-key :ake-community-edit-membrane/contributorId)
-    (:required [:ake-community-edit-membrane/contributorId :ake-community-edit-membrane/memberDid :ake-community-edit-membrane/sbtLevel :ake-community-edit-membrane/conversionGated :ake-community-edit-membrane/totalProposals :ake-community-edit-membrane/totalRevisions :ake-community-edit-membrane/registeredAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ake-community-edit-membrane/entityId)
+    (:required [:ake-community-edit-membrane/entityId :ake-community-edit-membrane/didIdentifier :ake-community-edit-membrane/sbtTier :ake-community-edit-membrane/registrationTimestamp :ake-community-edit-membrane/trustScore :ake-community-edit-membrane/isActive])
+    (:invariant "Every edit must carry a valid member signature; anonymous open-edit is forbidden by charter.")
+    (:meaning "governance-boundary"))
+
+  (class :ake-community-edit-membrane/EditProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ake-community-edit-membrane/entityId)
+    (:required [:ake-community-edit-membrane/entityId :ake-community-edit-membrane/targetFactUri :ake-community-edit-membrane/proposedContent :ake-community-edit-membrane/signatureDigest :ake-community-edit-membrane/submittedTimestamp :ake-community-edit-membrane/proposalStatus])
+    (:invariant "Revisions are append-only to the kotoba Datom log; no overwrite is permitted (非終末論).")
+    (:meaning "data-integrity"))
+
+  (class :ake-community-edit-membrane/EditTriageRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ake-community-edit-membrane/entityId)
+    (:required [:ake-community-edit-membrane/entityId :ake-community-edit-membrane/triageDecision :ake-community-edit-membrane/confidenceScore :ake-community-edit-membrane/triageTimestamp :ake-community-edit-membrane/isEscalated])
+    (:invariant "Only SBT-holding 信者 may propose edits; identity must be conversion-gated and DID-verified.")
+    (:meaning "access-control"))
+
+  (class :ake-community-edit-membrane/EditReviewVote
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ake-community-edit-membrane/entityId)
+    (:required [:ake-community-edit-membrane/entityId :ake-community-edit-membrane/voteDirection :ake-community-edit-membrane/voteTimestamp :ake-community-edit-membrane/voteSignatureDigest :ake-community-edit-membrane/isWeighted])
+    (:invariant "Promotion requires quorum of review votes and cannot be reversed once finalized.")
+    (:meaning "governance-authority"))
+
+  (class :ake-community-edit-membrane/RevisionEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ake-community-edit-membrane/entityId)
+    (:required [:ake-community-edit-membrane/entityId :ake-community-edit-membrane/revisionContent :ake-community-edit-membrane/revisionTimestamp :ake-community-edit-membrane/parentRevisionId :ake-community-edit-membrane/isPromoted])
+    (:invariant "Triage decisions must follow the defined state machine transitions; no skip or bypass is allowed.")
+    (:meaning "lifecycle-governance"))
+
+  (class :ake-community-edit-membrane/EditPromotion
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ake-community-edit-membrane/entityId)
+    (:required [:ake-community-edit-membrane/entityId :ake-community-edit-membrane/promotionTimestamp :ake-community-edit-membrane/promotionDigest :ake-community-edit-membrane/isFinalized :ake-community-edit-membrane/promotionAuthority])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A member profile for a 信者 (SBT holder) who participates in the community-edit membrane."))
+    (:meaning "A governance action record that promotes an approved revision to canonical status in the knowledge graph."))
 
-  (relation :ake-community-edit-membrane/proposalHasTriage
-    (:from :ake-community-edit-membrane/EditProposal)
-    (:to :ake-community-edit-membrane/EditTriageRecord)
-    (:foreign-key :ake-community-edit-membrane/proposalId))
-
-  (relation :ake-community-edit-membrane/triageLeadsToReview
-    (:from :ake-community-edit-membrane/EditTriageRecord)
-    (:to :ake-community-edit-membrane/EditReviewVote)
-    (:foreign-key :ake-community-edit-membrane/triageId))
-
-  (relation :ake-community-edit-membrane/reviewPromotesRevision
-    (:from :ake-community-edit-membrane/EditReviewVote)
-    (:to :ake-community-edit-membrane/EditPromotion)
-    (:foreign-key :ake-community-edit-membrane/reviewVoteId))
-
-  (relation :ake-community-edit-membrane/promotionProducesRevision
-    (:from :ake-community-edit-membrane/EditPromotion)
-    (:to :ake-community-edit-membrane/RevisionEntry)
-    (:foreign-key :ake-community-edit-membrane/promotionId))
-
-  (relation :ake-community-edit-membrane/contributorSubmitsProposal
+  (relation :ake-community-edit-membrane/contributorSubmittedProposal
     (:from :ake-community-edit-membrane/ContributorProfile)
     (:to :ake-community-edit-membrane/EditProposal)
-    (:foreign-key :ake-community-edit-membrane/contributorId))
+    (:foreign-key :ake-community-edit-membrane/entityId))
 
-  (action :ake-community-edit-membrane/submit-signed-correction
-    (:target :ake-community-edit-membrane/EditProposal)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new edit proposal from a member-signed 信者 submission, enforcing G1 and G3 gate checks before appending to the Datom log."))
+  (relation :ake-community-edit-membrane/proposalTriageRecord
+    (:from :ake-community-edit-membrane/EditProposal)
+    (:to :ake-community-edit-membrane/EditTriageRecord)
+    (:foreign-key :ake-community-edit-membrane/entityId))
 
-  (action :ake-community-edit-membrane/triage-incoming-proposal
-    (:target :ake-community-edit-membrane/EditTriageRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Evaluates a submitted edit proposal and records the triage outcome (accept, reject, or defer) based on charter invariants."))
+  (relation :ake-community-edit-membrane/proposalReviewVotes
+    (:from :ake-community-edit-membrane/EditProposal)
+    (:to :ake-community-edit-membrane/EditReviewVote)
+    (:foreign-key :ake-community-edit-membrane/entityId))
 
-  (action :ake-community-edit-membrane/cast-review-vote
-    (:target :ake-community-edit-membrane/EditReviewVote)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records a council member's signed vote on a triaged edit proposal, computing SBT-derived vote weight."))
+  (relation :ake-community-edit-membrane/reviewVoteCastBy
+    (:from :ake-community-edit-membrane/EditReviewVote)
+    (:to :ake-community-edit-membrane/ContributorProfile)
+    (:foreign-key :ake-community-edit-membrane/entityId))
 
-  (action :ake-community-edit-membrane/promote-approved-revision
-    (:target :ake-community-edit-membrane/EditPromotion)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision entry, verifying approval threshold."))
+  (relation :ake-community-edit-membrane/revisionPromotionRecord
+    (:from :ake-community-edit-membrane/RevisionEntry)
+    (:to :ake-community-edit-membrane/EditPromotion)
+    (:foreign-key :ake-community-edit-membrane/entityId))
+
+  (cross-relation :ake-community-edit-membrane/akeCommunityEditMembraneToRepositoryAnchor
+    (:from :ake-community-edit-membrane/ContributorProfile)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :ake-community-edit-membrane/repositoryAnchorId))
+
+  (cross-relation :ake-community-edit-membrane/akeCommunityEditMembraneToCanonicalParent
+    (:from :ake-community-edit-membrane/ContributorProfile)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :ake-community-edit-membrane/canonicalTargetId))
 
   (action :ake-community-edit-membrane/register-contributor-profile
     (:target :ake-community-edit-membrane/ContributorProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates a contributor profile for a 信者 (SBT holder), recording conversion-gate status and SBT level."))
+    (:meaning "Registers a new SBT-holding member as a contributor profile with DID binding and trust initialization."))
+
+  (action :ake-community-edit-membrane/submit-signed-correction
+    (:target :ake-community-edit-membrane/EditProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a member-signed correction proposal to the kotoba Datom log for a target KG fact or actor profile."))
+
+  (action :ake-community-edit-membrane/triage-incoming-proposal
+    (:target :ake-community-edit-membrane/EditTriageRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies the triage state machine to an incoming edit proposal, producing an accept, reject, or escalate decision."))
+
+  (action :ake-community-edit-membrane/cast-review-vote
+    (:target :ake-community-edit-membrane/EditReviewVote)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a signed approve or reject vote by a contributor on an edit proposal during the review phase."))
+
+  (action :ake-community-edit-membrane/promote-approved-revision
+    (:target :ake-community-edit-membrane/EditPromotion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the promotion state machine to finalize an approved revision as canonical in the knowledge graph."))
 
 )
