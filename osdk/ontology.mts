@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,76 +34,145 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ake under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objContributorProfile = defineObject({
+  apiName: "ContributorProfile",
+  displayName: "Contributor Profile",
+  pluralDisplayName: "Contributor Profiles",
+  description: "A registered SBT-holding member identity authorized to submit signed corrections to the knowledge graph.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    didIdentifier: str(),
+    sbtTier: str(),
+    registrationTimestamp: ts(),
+    trustScore: dbl(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objEditProposal = defineObject({
   apiName: "EditProposal",
   displayName: "Edit Proposal",
   pluralDisplayName: "Edit Proposals",
-  description: "A member-signed correction submitted by a 信者 (SBT holder) to a KG fact or actor profile, appended to the kotoba Datom log.",
-  primaryKeyPropertyApiName: "proposalId",
-  titlePropertyApiName: "proposalId",
+  description: "A member-signed correction proposal appended to the kotoba Datom log targeting a KG fact or actor profile.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    proposalId: str(),
-    submitterDid: str(),
-    targetEntityId: str(),
+    entityId: str(),
+    targetFactUri: str(),
     proposedContent: str(),
-    rationale: str(),
-    submittedAt: ts(),
-    g1GatePassed: bool(),
-    contributorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    signatureDigest: str(),
+    submittedTimestamp: ts(),
+    proposalStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,21 +182,23 @@ export const objEditTriageRecord = defineObject({
   apiName: "EditTriageRecord",
   displayName: "Edit Triage Record",
   pluralDisplayName: "Edit Triage Records",
-  description: "Triage outcome for a submitted edit proposal, determining whether it proceeds to review or is rejected.",
-  primaryKeyPropertyApiName: "triageId",
-  titlePropertyApiName: "triageId",
+  description: "Automated or semi-automated triage decision record for an incoming edit proposal.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    triageId: str(),
-    proposalId: str(),
-    triageOutcome: str(),
-    triageReason: str(),
-    triagedAt: ts(),
-    triageActorDid: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    triageDecision: str(),
+    confidenceScore: dbl(),
+    triageTimestamp: ts(),
+    isEscalated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,48 +208,23 @@ export const objEditReviewVote = defineObject({
   apiName: "EditReviewVote",
   displayName: "Edit Review Vote",
   pluralDisplayName: "Edit Review Votes",
-  description: "A council member's vote on a triaged edit proposal, recorded as a signed review entry.",
-  primaryKeyPropertyApiName: "reviewVoteId",
-  titlePropertyApiName: "reviewVoteId",
+  description: "A signed vote cast by a contributor on an edit proposal during the review phase.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    reviewVoteId: str(),
-    proposalId: str(),
-    voterDid: str(),
+    entityId: str(),
     voteDirection: str(),
-    voteWeight: dbl(),
-    commentary: str(),
-    castAt: ts(),
-    triageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEditPromotion = defineObject({
-  apiName: "EditPromotion",
-  displayName: "Edit Promotion",
-  pluralDisplayName: "Edit Promotions",
-  description: "A promotion event that applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision.",
-  primaryKeyPropertyApiName: "promotionId",
-  titlePropertyApiName: "promotionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    promotionId: str(),
-    proposalId: str(),
-    revisionEntryId: str(),
-    promotedAt: ts(),
-    promotedByDid: str(),
-    approvalThresholdMet: bool(),
-    reviewVoteId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    voteTimestamp: ts(),
+    voteSignatureDigest: str(),
+    isWeighted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -185,147 +234,56 @@ export const objRevisionEntry = defineObject({
   apiName: "RevisionEntry",
   displayName: "Revision Entry",
   pluralDisplayName: "Revision Entrys",
-  description: "An immutable, replayable revision appended to the kotoba Datom log, preserving the full edit history.",
-  primaryKeyPropertyApiName: "revisionId",
-  titlePropertyApiName: "revisionId",
+  description: "An immutable entry in the kotoba Datom log recording a single revision to a knowledge-graph fact.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    revisionId: str(),
-    proposalId: str(),
-    targetEntityId: str(),
-    previousContentHash: str(),
-    newContentHash: str(),
-    replayable: bool(),
-    appendedAt: ts(),
-    promotionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    revisionContent: str(),
+    revisionTimestamp: ts(),
+    parentRevisionId: str(),
+    isPromoted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objContributorProfile = defineObject({
-  apiName: "ContributorProfile",
-  displayName: "Contributor Profile",
-  pluralDisplayName: "Contributor Profiles",
-  description: "A member profile for a 信者 (SBT holder) who participates in the community-edit membrane.",
-  primaryKeyPropertyApiName: "contributorId",
-  titlePropertyApiName: "contributorId",
+export const objEditPromotion = defineObject({
+  apiName: "EditPromotion",
+  displayName: "Edit Promotion",
+  pluralDisplayName: "Edit Promotions",
+  description: "A governance action record that promotes an approved revision to canonical status in the knowledge graph.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    contributorId: str(),
-    memberDid: str(),
-    sbtLevel: int(),
-    conversionGated: bool(),
-    totalProposals: int(),
-    totalRevisions: int(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    promotionTimestamp: ts(),
+    promotionDigest: str(),
+    isFinalized: bool(),
+    promotionAuthority: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProposalHasTriage = defineLink({
-  apiName: "proposalHasTriage",
-  one: {
-    object: objEditProposal,
-    metadata: {
-      apiName: "triageRecords",
-      displayName: "triageRecords",
-      pluralDisplayName: "triageRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEditTriageRecord,
-    metadata: {
-      apiName: "sourceProposal",
-      displayName: "sourceProposal",
-      pluralDisplayName: "sourceProposal",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "proposalId",
-});
-
-export const linkTriageLeadsToReview = defineLink({
-  apiName: "triageLeadsToReview",
-  one: {
-    object: objEditTriageRecord,
-    metadata: {
-      apiName: "reviewVotes",
-      displayName: "reviewVotes",
-      pluralDisplayName: "reviewVotes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEditReviewVote,
-    metadata: {
-      apiName: "sourceTriage",
-      displayName: "sourceTriage",
-      pluralDisplayName: "sourceTriage",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "triageId",
-});
-
-export const linkReviewPromotesRevision = defineLink({
-  apiName: "reviewPromotesRevision",
-  one: {
-    object: objEditReviewVote,
-    metadata: {
-      apiName: "promotions",
-      displayName: "promotions",
-      pluralDisplayName: "promotions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEditPromotion,
-    metadata: {
-      apiName: "sourceReviewVote",
-      displayName: "sourceReviewVote",
-      pluralDisplayName: "sourceReviewVote",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "reviewVoteId",
-});
-
-export const linkPromotionProducesRevision = defineLink({
-  apiName: "promotionProducesRevision",
-  one: {
-    object: objEditPromotion,
-    metadata: {
-      apiName: "revisionEntries",
-      displayName: "revisionEntries",
-      pluralDisplayName: "revisionEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRevisionEntry,
-    metadata: {
-      apiName: "sourcePromotion",
-      displayName: "sourcePromotion",
-      pluralDisplayName: "sourcePromotion",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "promotionId",
-});
-
-export const linkContributorSubmitsProposal = defineLink({
-  apiName: "contributorSubmitsProposal",
+export const linkContributorSubmittedProposal = defineLink({
+  apiName: "contributorSubmittedProposal",
   one: {
     object: objContributorProfile,
     metadata: {
@@ -344,20 +302,177 @@ export const linkContributorSubmitsProposal = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "contributorId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkProposalTriageRecord = defineLink({
+  apiName: "proposalTriageRecord",
+  one: {
+    object: objEditProposal,
+    metadata: {
+      apiName: "triageRecords",
+      displayName: "triageRecords",
+      pluralDisplayName: "triageRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEditTriageRecord,
+    metadata: {
+      apiName: "triagedProposal",
+      displayName: "triagedProposal",
+      pluralDisplayName: "triagedProposal",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkProposalReviewVotes = defineLink({
+  apiName: "proposalReviewVotes",
+  one: {
+    object: objEditProposal,
+    metadata: {
+      apiName: "reviewVotes",
+      displayName: "reviewVotes",
+      pluralDisplayName: "reviewVotes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEditReviewVote,
+    metadata: {
+      apiName: "reviewedProposal",
+      displayName: "reviewedProposal",
+      pluralDisplayName: "reviewedProposal",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkReviewVoteCastBy = defineLink({
+  apiName: "reviewVoteCastBy",
+  one: {
+    object: objEditReviewVote,
+    metadata: {
+      apiName: "castVotes",
+      displayName: "castVotes",
+      pluralDisplayName: "castVotes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objContributorProfile,
+    metadata: {
+      apiName: "votingContributor",
+      displayName: "votingContributor",
+      pluralDisplayName: "votingContributor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRevisionPromotionRecord = defineLink({
+  apiName: "revisionPromotionRecord",
+  one: {
+    object: objRevisionEntry,
+    metadata: {
+      apiName: "promotionRecords",
+      displayName: "promotionRecords",
+      pluralDisplayName: "promotionRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEditPromotion,
+    metadata: {
+      apiName: "promotedRevision",
+      displayName: "promotedRevision",
+      pluralDisplayName: "promotedRevision",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "akeCommunityEditMembraneToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "akeCommunityEditMembraneGovernedRecords",
+      displayName: "akeCommunityEditMembraneGovernedRecords",
+      pluralDisplayName: "akeCommunityEditMembraneGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objContributorProfile,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "akeCommunityEditMembraneToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "akeCommunityEditMembraneDomainItems",
+      displayName: "akeCommunityEditMembraneDomainItems",
+      pluralDisplayName: "akeCommunityEditMembraneDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objContributorProfile,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterContributorProfile = defineCreateObjectAction({
+  objectType: objContributorProfile,
+  apiName: "register-contributor-profile",
+  displayName: "Register Contributor Profile",
+  description: "Registers a new SBT-holding member as a contributor profile with DID binding and trust initialization.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    didIdentifier: reqStr(),
+    sbtTier: reqStr(),
+    registrationTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionSubmitSignedCorrection = defineCreateObjectAction({
   objectType: objEditProposal,
   apiName: "submit-signed-correction",
   displayName: "Submit Signed Correction",
-  description: "Creates a new edit proposal from a member-signed 信者 submission, enforcing G1 and G3 gate checks before appending to the Datom log.",
+  description: "Submits a member-signed correction proposal to the kotoba Datom log for a target KG fact or actor profile.",
   status: "active",
   parameterConfiguration: {
-    proposalId: reqStr(),
-    submitterDid: reqStr(),
-    targetEntityId: reqStr(),
+    entityId: reqStr(),
+    targetFactUri: reqStr(),
     proposedContent: reqStr(),
+    signatureDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -370,13 +485,13 @@ export const actionTriageIncomingProposal = defineCreateObjectAction({
   objectType: objEditTriageRecord,
   apiName: "triage-incoming-proposal",
   displayName: "Triage Incoming Proposal",
-  description: "Evaluates a submitted edit proposal and records the triage outcome (accept, reject, or defer) based on charter invariants.",
+  description: "Applies the triage state machine to an incoming edit proposal, producing an accept, reject, or escalate decision.",
   status: "active",
   parameterConfiguration: {
-    triageId: reqStr(),
-    proposalId: reqStr(),
-    triageOutcome: reqStr(),
-    triageReason: reqStr(),
+    entityId: reqStr(),
+    triageDecision: reqStr(),
+    confidenceScore: reqDbl(),
+    triageTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -389,13 +504,13 @@ export const actionCastReviewVote = defineCreateObjectAction({
   objectType: objEditReviewVote,
   apiName: "cast-review-vote",
   displayName: "Cast Review Vote",
-  description: "Records a council member's signed vote on a triaged edit proposal, computing SBT-derived vote weight.",
+  description: "Records a signed approve or reject vote by a contributor on an edit proposal during the review phase.",
   status: "active",
   parameterConfiguration: {
-    reviewVoteId: reqStr(),
-    proposalId: reqStr(),
-    voterDid: reqStr(),
+    entityId: reqStr(),
     voteDirection: reqStr(),
+    voteTimestamp: reqTs(),
+    voteSignatureDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -408,32 +523,13 @@ export const actionPromoteApprovedRevision = defineCreateObjectAction({
   objectType: objEditPromotion,
   apiName: "promote-approved-revision",
   displayName: "Promote Approved Revision",
-  description: "Applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision entry, verifying approval threshold.",
+  description: "Executes the promotion state machine to finalize an approved revision as canonical in the knowledge graph.",
   status: "active",
   parameterConfiguration: {
-    promotionId: reqStr(),
-    proposalId: reqStr(),
-    revisionEntryId: reqStr(),
-    promotedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterContributorProfile = defineCreateObjectAction({
-  objectType: objContributorProfile,
-  apiName: "register-contributor-profile",
-  displayName: "Register Contributor Profile",
-  description: "Creates or updates a contributor profile for a 信者 (SBT holder), recording conversion-gate status and SBT level.",
-  status: "active",
-  parameterConfiguration: {
-    contributorId: reqStr(),
-    memberDid: reqStr(),
-    sbtLevel: reqInt(),
-    conversionGated: reqBool(),
+    entityId: reqStr(),
+    promotionTimestamp: reqTs(),
+    promotionDigest: reqStr(),
+    isFinalized: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

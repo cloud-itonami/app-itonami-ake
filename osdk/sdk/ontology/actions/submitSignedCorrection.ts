@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace submitSignedCorrection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contributorId: {
-      displayName: 'ContributorId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,17 +29,17 @@ export namespace submitSignedCorrection {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    g1GatePassed: {
-      displayName: 'G1GatePassed';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -47,10 +47,16 @@ export namespace submitSignedCorrection {
       nullable: false;
       type: 'string';
     };
-    proposalId: {
-      displayName: 'ProposalId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    proposalStatus: {
+      displayName: 'ProposalStatus';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     proposedContent: {
@@ -59,26 +65,26 @@ export namespace submitSignedCorrection {
       nullable: false;
       type: 'string';
     };
-    rationale: {
-      displayName: 'Rationale';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    submittedAt: {
-      displayName: 'SubmittedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    submitterDid: {
-      displayName: 'SubmitterDid';
+    signatureDigest: {
+      displayName: 'SignatureDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetEntityId: {
-      displayName: 'TargetEntityId';
+    submittedTimestamp: {
+      displayName: 'SubmittedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    targetFactUri: {
+      displayName: 'TargetFactUri';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -98,32 +104,34 @@ export namespace submitSignedCorrection {
   };
 
   /**
-   * Creates a new edit proposal from a member-signed 信者 submission, enforcing G1 and G3 gate checks before appending to the Datom log.
+   * Submits a member-signed correction proposal to the kotoba Datom log for a target KG fact or actor profile.
    */
   export interface Params {
-    readonly contributorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly g1GatePassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly proposalId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly proposalStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly proposedContent: ActionParam.PrimitiveType<'string'>;
 
-    readonly rationale?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly signatureDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly submitterDid: ActionParam.PrimitiveType<'string'>;
+    readonly submittedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly targetEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly targetFactUri: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace submitSignedCorrection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new edit proposal from a member-signed 信者 submission, enforcing G1 and G3 gate checks before appending to the Datom log.
+     * Submits a member-signed correction proposal to the kotoba Datom log for a target KG fact or actor profile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitSignedCorrection.Params,
@@ -148,31 +156,32 @@ export namespace submitSignedCorrection {
 }
 
 /**
- * Creates a new edit proposal from a member-signed 信者 submission, enforcing G1 and G3 gate checks before appending to the Datom log.
+ * Submits a member-signed correction proposal to the kotoba Datom log for a target KG fact or actor profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [contributorId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [g1GatePassed]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} proposalId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [proposalStatus]
  * @param {ActionParam.PrimitiveType<"string">} proposedContent
- * @param {ActionParam.PrimitiveType<"string">} [rationale]
- * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
- * @param {ActionParam.PrimitiveType<"string">} submitterDid
- * @param {ActionParam.PrimitiveType<"string">} targetEntityId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} signatureDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submittedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} targetFactUri
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitSignedCorrection extends ActionDefinition<submitSignedCorrection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitSignedCorrection';
-    description: 'Creates a new edit proposal from a member-signed 信者 submission, enforcing G1 and G3 gate checks before appending to the Datom log.';
+    description: 'Submits a member-signed correction proposal to the kotoba Datom log for a target KG fact or actor profile.';
     displayName: 'Submit Signed Correction';
     modifiedEntities: {
       EditProposal: {

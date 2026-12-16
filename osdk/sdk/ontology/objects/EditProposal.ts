@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EditTriageRecord } from './EditTriageRecord.js';
 import type { ContributorProfile } from './ContributorProfile.js';
+import type { EditTriageRecord } from './EditTriageRecord.js';
+import type { EditReviewVote } from './EditReviewVote.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,22 +19,24 @@ import type {
 
 export namespace EditProposal {
   export type PropertyKeys =
-    | 'contributorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'g1GatePassed'
     | 'governanceStatus'
-    | 'proposalId'
+    | 'ontologyVerificationState'
+    | 'proposalStatus'
     | 'proposedContent'
-    | 'rationale'
-    | 'submittedAt'
-    | 'submitterDid'
-    | 'targetEntityId'
+    | 'repositoryAnchorId'
+    | 'signatureDigest'
+    | 'submittedTimestamp'
+    | 'targetFactUri'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly reviewVotes: EditReviewVote.ObjectSet;
     readonly submittingContributor: $SingleLinkAccessor<ContributorProfile>;
     readonly triageRecords: EditTriageRecord.ObjectSet;
   }
@@ -42,9 +45,9 @@ export namespace EditProposal {
     /**
      *   property status: active
      *
-     *   display name: 'ContributorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contributorId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,15 +63,15 @@ export namespace EditProposal {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'G1GatePassed'
+     *   display name: 'ExecutionMode'
      */
-    readonly g1GatePassed: $PropType['boolean'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +81,15 @@ export namespace EditProposal {
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proposalId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProposalStatus'
+     */
+    readonly proposalStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,27 +99,27 @@ export namespace EditProposal {
     /**
      *   property status: active
      *
-     *   display name: 'Rationale'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rationale: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'SignatureDigest'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly signatureDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmitterDid'
+     *   display name: 'SubmittedTimestamp'
      */
-    readonly submitterDid: $PropType['string'] | undefined;
+    readonly submittedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetEntityId'
+     *   display name: 'TargetFactUri'
      */
-    readonly targetEntityId: $PropType['string'] | undefined;
+    readonly targetFactUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,16 +153,16 @@ export interface EditProposal extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EditProposal';
-  primaryKeyApiName: 'proposalId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EditProposal.ObjectSet;
     props: EditProposal.Props;
     linksType: EditProposal.Links;
     strictProps: EditProposal.StrictProps;
-    requiredProps: 'proposalId';
+    requiredProps: 'entityId';
     apiName: 'EditProposal';
-    description: 'A member-signed correction submitted by a 信者 (SBT holder) to a KG fact or actor profile, appended to the kotoba Datom log.';
+    description: 'A member-signed correction proposal appended to the kotoba Datom log targeting a KG fact or actor profile.';
     displayName: 'Edit Proposal';
     icon: {
       type: 'blueprint';
@@ -162,25 +171,26 @@ export interface EditProposal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      reviewVotes: $ObjectMetadata.Link<EditReviewVote, true>;
       submittingContributor: $ObjectMetadata.Link<ContributorProfile, false>;
       triageRecords: $ObjectMetadata.Link<EditTriageRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'proposalId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContributorId'
+       *   display name: 'CanonicalTargetId'
        */
-      contributorId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +206,15 @@ export interface EditProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'G1GatePassed'
+       *   display name: 'ExecutionMode'
        */
-      g1GatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,9 +224,15 @@ export interface EditProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'OntologyVerificationState'
        */
-      proposalId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProposalStatus'
+       */
+      proposalStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,27 +242,27 @@ export interface EditProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Rationale'
+       *   display name: 'RepositoryAnchorId'
        */
-      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'SignatureDigest'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      signatureDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmitterDid'
+       *   display name: 'SubmittedTimestamp'
        */
-      submitterDid: $PropertyDef<'string', 'nullable', 'single'>;
+      submittedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetEntityId'
+       *   display name: 'TargetFactUri'
        */
-      targetEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      targetFactUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -262,7 +278,7 @@ export interface EditProposal extends $ObjectTypeDefinition {
     };
     rid: 'ri.EditProposal';
     status: 'ACTIVE';
-    titleProperty: 'proposalId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +288,7 @@ export const EditProposal = {
   type: 'object',
   apiName: 'EditProposal',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'proposalId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EditProposal',

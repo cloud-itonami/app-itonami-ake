@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EditTriageRecord } from './EditTriageRecord.js';
-import type { EditPromotion } from './EditPromotion.js';
+import type { EditProposal } from './EditProposal.js';
+import type { ContributorProfile } from './ContributorProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,39 +18,33 @@ import type {
 
 export namespace EditReviewVote {
   export type PropertyKeys =
-    | 'castAt'
-    | 'commentary'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'proposalId'
-    | 'reviewVoteId'
-    | 'triageId'
+    | 'isWeighted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'voteDirection'
-    | 'voterDid'
-    | 'voteWeight';
+    | 'voteSignatureDigest'
+    | 'voteTimestamp';
 
   export interface Links {
-    readonly promotions: EditPromotion.ObjectSet;
-    readonly sourceTriage: $SingleLinkAccessor<EditTriageRecord>;
+    readonly castVotes: ContributorProfile.ObjectSet;
+    readonly reviewedProposal: $SingleLinkAccessor<EditProposal>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CastAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly castAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Commentary'
-     */
-    readonly commentary: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,6 +60,12 @@ export namespace EditReviewVote {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -78,21 +78,21 @@ export namespace EditReviewVote {
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'IsWeighted'
      */
-    readonly proposalId: $PropType['string'] | undefined;
+    readonly isWeighted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewVoteId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reviewVoteId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriageId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly triageId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,15 +114,15 @@ export namespace EditReviewVote {
     /**
      *   property status: active
      *
-     *   display name: 'VoterDid'
+     *   display name: 'VoteSignatureDigest'
      */
-    readonly voterDid: $PropType['string'] | undefined;
+    readonly voteSignatureDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'VoteWeight'
+     *   display name: 'VoteTimestamp'
      */
-    readonly voteWeight: $PropType['double'] | undefined;
+    readonly voteTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,16 +144,16 @@ export interface EditReviewVote extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EditReviewVote';
-  primaryKeyApiName: 'reviewVoteId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EditReviewVote.ObjectSet;
     props: EditReviewVote.Props;
     linksType: EditReviewVote.Links;
     strictProps: EditReviewVote.StrictProps;
-    requiredProps: 'reviewVoteId';
+    requiredProps: 'entityId';
     apiName: 'EditReviewVote';
-    description: "A council member's vote on a triaged edit proposal, recorded as a signed review entry.";
+    description: 'A signed vote cast by a contributor on an edit proposal during the review phase.';
     displayName: 'Edit Review Vote';
     icon: {
       type: 'blueprint';
@@ -162,31 +162,25 @@ export interface EditReviewVote extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      promotions: $ObjectMetadata.Link<EditPromotion, true>;
-      sourceTriage: $ObjectMetadata.Link<EditTriageRecord, false>;
+      castVotes: $ObjectMetadata.Link<ContributorProfile, true>;
+      reviewedProposal: $ObjectMetadata.Link<EditProposal, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'reviewVoteId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CastAt'
+       *   display name: 'CanonicalTargetId'
        */
-      castAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Commentary'
-       */
-      commentary: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +196,12 @@ export interface EditReviewVote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -214,21 +214,21 @@ export interface EditReviewVote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'IsWeighted'
        */
-      proposalId: $PropertyDef<'string', 'nullable', 'single'>;
+      isWeighted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewVoteId'
+       *   display name: 'OntologyVerificationState'
        */
-      reviewVoteId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriageId'
+       *   display name: 'RepositoryAnchorId'
        */
-      triageId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,19 +250,19 @@ export interface EditReviewVote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VoterDid'
+       *   display name: 'VoteSignatureDigest'
        */
-      voterDid: $PropertyDef<'string', 'nullable', 'single'>;
+      voteSignatureDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'VoteWeight'
+       *   display name: 'VoteTimestamp'
        */
-      voteWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      voteTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.EditReviewVote';
     status: 'ACTIVE';
-    titleProperty: 'reviewVoteId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +272,7 @@ export const EditReviewVote = {
   type: 'object',
   apiName: 'EditReviewVote',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'reviewVoteId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EditReviewVote',

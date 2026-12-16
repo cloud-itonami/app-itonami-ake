@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace castReviewVote {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    castAt: {
-      displayName: 'CastAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    commentary: {
-      displayName: 'Commentary';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,6 +29,12 @@ export namespace castReviewVote {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,20 +47,20 @@ export namespace castReviewVote {
       nullable: false;
       type: 'string';
     };
-    proposalId: {
-      displayName: 'ProposalId';
+    isWeighted: {
+      displayName: 'IsWeighted';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    reviewVoteId: {
-      displayName: 'ReviewVoteId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    triageId: {
-      displayName: 'TriageId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -83,41 +83,41 @@ export namespace castReviewVote {
       nullable: false;
       type: 'string';
     };
-    voterDid: {
-      displayName: 'VoterDid';
+    voteSignatureDigest: {
+      displayName: 'VoteSignatureDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    voteWeight: {
-      displayName: 'VoteWeight';
+    voteTimestamp: {
+      displayName: 'VoteTimestamp';
       multiplicity: false;
-      nullable: true;
-      type: 'double';
+      nullable: false;
+      type: 'timestamp';
     };
   };
 
   /**
-   * Records a council member's signed vote on a triaged edit proposal, computing SBT-derived vote weight.
+   * Records a signed approve or reject vote by a contributor on an edit proposal during the review phase.
    */
   export interface Params {
-    readonly castAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly commentary?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly proposalId: ActionParam.PrimitiveType<'string'>;
+    readonly isWeighted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly reviewVoteId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly triageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,15 +125,15 @@ export namespace castReviewVote {
 
     readonly voteDirection: ActionParam.PrimitiveType<'string'>;
 
-    readonly voterDid: ActionParam.PrimitiveType<'string'>;
+    readonly voteSignatureDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly voteWeight?: ActionParam.PrimitiveType<'double'> | null;
+    readonly voteTimestamp: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a council member's signed vote on a triaged edit proposal, computing SBT-derived vote weight.
+     * Records a signed approve or reject vote by a contributor on an edit proposal during the review phase.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: castReviewVote.Params,
@@ -148,31 +148,31 @@ export namespace castReviewVote {
 }
 
 /**
- * Records a council member's signed vote on a triaged edit proposal, computing SBT-derived vote weight.
+ * Records a signed approve or reject vote by a contributor on an edit proposal during the review phase.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [castAt]
- * @param {ActionParam.PrimitiveType<"string">} [commentary]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} proposalId
- * @param {ActionParam.PrimitiveType<"string">} reviewVoteId
- * @param {ActionParam.PrimitiveType<"string">} [triageId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isWeighted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} voteDirection
- * @param {ActionParam.PrimitiveType<"string">} voterDid
- * @param {ActionParam.PrimitiveType<"double">} [voteWeight]
+ * @param {ActionParam.PrimitiveType<"string">} voteSignatureDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} voteTimestamp
  */
 export interface castReviewVote extends ActionDefinition<castReviewVote.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'castReviewVote';
-    description: "Records a council member's signed vote on a triaged edit proposal, computing SBT-derived vote weight.";
+    description: 'Records a signed approve or reject vote by a contributor on an edit proposal during the review phase.';
     displayName: 'Cast Review Vote';
     modifiedEntities: {
       EditReviewVote: {

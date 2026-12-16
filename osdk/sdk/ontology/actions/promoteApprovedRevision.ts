@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteApprovedRevision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    approvalThresholdMet: {
-      displayName: 'ApprovalThresholdMet';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,6 +29,12 @@ export namespace promoteApprovedRevision {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,40 +47,40 @@ export namespace promoteApprovedRevision {
       nullable: false;
       type: 'string';
     };
-    promotedAt: {
-      displayName: 'PromotedAt';
+    isFinalized: {
+      displayName: 'IsFinalized';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotionAuthority: {
+      displayName: 'PromotionAuthority';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotionDigest: {
+      displayName: 'PromotionDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    promotionTimestamp: {
+      displayName: 'PromotionTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    promotedByDid: {
-      displayName: 'PromotedByDid';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    promotionId: {
-      displayName: 'PromotionId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    proposalId: {
-      displayName: 'ProposalId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    reviewVoteId: {
-      displayName: 'ReviewVoteId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    revisionEntryId: {
-      displayName: 'RevisionEntryId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,30 +98,32 @@ export namespace promoteApprovedRevision {
   };
 
   /**
-   * Applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision entry, verifying approval threshold.
+   * Executes the promotion state machine to finalize an approved revision as canonical in the knowledge graph.
    */
   export interface Params {
-    readonly approvalThresholdMet?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly promotedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isFinalized: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly promotedByDid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly promotionId: ActionParam.PrimitiveType<'string'>;
+    readonly promotionAuthority?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly proposalId: ActionParam.PrimitiveType<'string'>;
+    readonly promotionDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly reviewVoteId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly promotionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly revisionEntryId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace promoteApprovedRevision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision entry, verifying approval threshold.
+     * Executes the promotion state machine to finalize an approved revision as canonical in the knowledge graph.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteApprovedRevision.Params,
@@ -140,30 +148,31 @@ export namespace promoteApprovedRevision {
 }
 
 /**
- * Applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision entry, verifying approval threshold.
+ * Executes the promotion state machine to finalize an approved revision as canonical in the knowledge graph.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [approvalThresholdMet]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} promotedAt
- * @param {ActionParam.PrimitiveType<"string">} [promotedByDid]
- * @param {ActionParam.PrimitiveType<"string">} promotionId
- * @param {ActionParam.PrimitiveType<"string">} proposalId
- * @param {ActionParam.PrimitiveType<"string">} [reviewVoteId]
- * @param {ActionParam.PrimitiveType<"string">} revisionEntryId
+ * @param {ActionParam.PrimitiveType<"boolean">} isFinalized
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [promotionAuthority]
+ * @param {ActionParam.PrimitiveType<"string">} promotionDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} promotionTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteApprovedRevision extends ActionDefinition<promoteApprovedRevision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteApprovedRevision';
-    description: 'Applies a reviewed and approved edit proposal to the kotoba Datom log as an immutable revision entry, verifying approval threshold.';
+    description: 'Executes the promotion state machine to finalize an approved revision as canonical in the knowledge graph.';
     displayName: 'Promote Approved Revision';
     modifiedEntities: {
       EditPromotion: {

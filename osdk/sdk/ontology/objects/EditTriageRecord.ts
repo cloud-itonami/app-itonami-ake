@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EditProposal } from './EditProposal.js';
-import type { EditReviewVote } from './EditReviewVote.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,38 @@ import type {
 
 export namespace EditTriageRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'proposalId'
-    | 'triageActorDid'
-    | 'triagedAt'
-    | 'triageId'
-    | 'triageOutcome'
-    | 'triageReason'
+    | 'isEscalated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'triageDecision'
+    | 'triageTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reviewVotes: EditReviewVote.ObjectSet;
-    readonly sourceProposal: $SingleLinkAccessor<EditProposal>;
+    readonly triagedProposal: $SingleLinkAccessor<EditProposal>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +64,12 @@ export namespace EditTriageRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -64,39 +82,33 @@ export namespace EditTriageRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ProposalId'
+     *   display name: 'IsEscalated'
      */
-    readonly proposalId: $PropType['string'] | undefined;
+    readonly isEscalated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriageActorDid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly triageActorDid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriagedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly triagedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriageId'
+     *   display name: 'TriageDecision'
      */
-    readonly triageId: $PropType['string'];
+    readonly triageDecision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriageOutcome'
+     *   display name: 'TriageTimestamp'
      */
-    readonly triageOutcome: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TriageReason'
-     */
-    readonly triageReason: $PropType['string'] | undefined;
+    readonly triageTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +142,16 @@ export interface EditTriageRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EditTriageRecord';
-  primaryKeyApiName: 'triageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EditTriageRecord.ObjectSet;
     props: EditTriageRecord.Props;
     linksType: EditTriageRecord.Links;
     strictProps: EditTriageRecord.StrictProps;
-    requiredProps: 'triageId';
+    requiredProps: 'entityId';
     apiName: 'EditTriageRecord';
-    description: 'Triage outcome for a submitted edit proposal, determining whether it proceeds to review or is rejected.';
+    description: 'Automated or semi-automated triage decision record for an incoming edit proposal.';
     displayName: 'Edit Triage Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,30 @@ export interface EditTriageRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewVotes: $ObjectMetadata.Link<EditReviewVote, true>;
-      sourceProposal: $ObjectMetadata.Link<EditProposal, false>;
+      triagedProposal: $ObjectMetadata.Link<EditProposal, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'triageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +199,12 @@ export interface EditTriageRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -188,39 +217,33 @@ export interface EditTriageRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposalId'
+       *   display name: 'IsEscalated'
        */
-      proposalId: $PropertyDef<'string', 'nullable', 'single'>;
+      isEscalated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriageActorDid'
+       *   display name: 'OntologyVerificationState'
        */
-      triageActorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriagedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      triagedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriageId'
+       *   display name: 'TriageDecision'
        */
-      triageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      triageDecision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriageOutcome'
+       *   display name: 'TriageTimestamp'
        */
-      triageOutcome: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TriageReason'
-       */
-      triageReason: $PropertyDef<'string', 'nullable', 'single'>;
+      triageTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +259,7 @@ export interface EditTriageRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.EditTriageRecord';
     status: 'ACTIVE';
-    titleProperty: 'triageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +269,7 @@ export const EditTriageRecord = {
   type: 'object',
   apiName: 'EditTriageRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'triageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EditTriageRecord',
